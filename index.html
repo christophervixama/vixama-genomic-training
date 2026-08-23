@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genomic Training Simplified</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --peach:#FDE6C8;
+    --peach-deep:#F9D3A5;
+    --cream:#FFF7EC;
+    --lime:#B6E32B;
+    --lime-deep:#8FBE0F;
+    --teal:#8FD6C9;
+    --ink:#1B1B16;
+    --ink-soft:#4a4a3f;
+    --white:#FFFFFF;
+    --radius:18px;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--peach);
+    background-image:
+      radial-gradient(circle at 92% 8%, rgba(182,227,43,0.25), transparent 40%),
+      radial-gradient(circle at 6% 85%, rgba(143,214,201,0.35), transparent 45%);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+    zoom:1.1;
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Fredoka', sans-serif;
+  }
+
+  .outline-lime{
+    color:var(--lime);
+    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 2px 2px 0 var(--ink);
+  }
+
+  a{color:var(--ink);}
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- HEADER / NAV ---------- */
+  header.site{
+    padding:28px 0 18px;
+  }
+  .brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:1.1rem;
+  }
+  .brand .dna{
+    font-size:1.4rem;
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:22px;
+  }
+  .tab-btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    background:var(--cream);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:10px 20px;
+    cursor:pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .tab-btn:hover{
+    transform: translate(-1px,-1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .tab-btn:focus-visible{
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .tab-btn.active{
+    background:var(--lime);
+    transform: translate(-1px,-1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 14px 0 40px;
+  }
+  .hero h1{
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight:700;
+    line-height:1.18;
+    margin:0 0 6px;
+  }
+  .byline{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:1.15rem;
+    color:var(--ink-soft);
+    margin: 0 0 18px;
+  }
+  .hero p.lede{
+    max-width:560px;
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    margin-bottom:26px;
+  }
+  .hero-cta{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    background:var(--ink);
+    color:var(--lime);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:13px 26px;
+    cursor:pointer;
+    font-size:1rem;
+    box-shadow: 3px 3px 0 var(--lime-deep);
+  }
+  .btn-primary:hover{ transform: translate(-1px,-1px); }
+
+  .btn-ghost{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    background:transparent;
+    color:var(--ink);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:13px 26px;
+    cursor:pointer;
+    font-size:1rem;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn-ghost:hover{
+    transform: translate(-1px,-1px);
+    background: rgba(27,27,22,0.06);
+  }
+
+  /* ---------- SPIN THE WHEEL ---------- */
+  .wheel-outer{
+    display:flex;
+    justify-content:center;
+    margin-top:8px;
+  }
+  .wheel-frame{
+    position:relative;
+    width:260px;
+    height:260px;
+    margin-bottom:10px;
+  }
+  .wheel-pointer{
+    position:absolute;
+    top:-16px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0; height:0;
+    border-left:14px solid transparent;
+    border-right:14px solid transparent;
+    border-top:22px solid var(--ink);
+    z-index:3;
+  }
+  .wheel-circle{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    border:3px solid var(--ink);
+    position:relative;
+    box-shadow: var(--shadow);
+    transition: transform 3.4s cubic-bezier(.15,.68,.28,1.01);
+  }
+  .wheel-label{
+    position:absolute;
+    top:0; left:0;
+    width:84px;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:0.72rem;
+    line-height:1.15;
+    color:var(--ink);
+    text-align:center;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .wheel-center-btn{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:74px; height:74px;
+    border-radius:50%;
+    background:var(--ink);
+    color:var(--lime);
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    border:3px solid var(--lime);
+    box-shadow:0 0 0 4px var(--peach);
+    cursor:pointer;
+    z-index:2;
+  }
+  .wheel-center-btn:hover{ transform:translate(-50%,-50%) scale(1.05); }
+  .wheel-center-btn:disabled{ cursor:not-allowed; opacity:0.75; }
+  .wheel-hint{
+    text-align:center;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+  }
+
+  .wheel-modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(27,27,22,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:100;
+  }
+  .wheel-modal-backdrop.open{ display:flex; }
+  .wheel-modal{
+    background:var(--white);
+    border:2.5px solid var(--ink);
+    border-radius:var(--radius);
+    padding:30px;
+    max-width:340px;
+    text-align:center;
+    box-shadow: var(--shadow);
+  }
+  .wheel-modal .eyebrow{ margin-bottom:10px; }
+  .wheel-modal h3{
+    margin:0 0 10px;
+    font-size:1.3rem;
+  }
+  .wheel-modal p{
+    margin:0 0 20px;
+    color:var(--ink-soft);
+    font-size:0.95rem;
+  }
+  .wheel-modal-actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section.panel{
+    display:none;
+    padding: 10px 0 70px;
+    animation: fadein .25s ease;
+  }
+  section.panel.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .section-head{
+    margin-bottom:26px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    background:var(--teal);
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:6px;
+    border:1.5px solid var(--ink);
+    margin-bottom:10px;
+  }
+  .section-head h2{
+    font-size:2rem;
+    margin:0 0 6px;
+  }
+  .section-head p{
+    color:var(--ink-soft);
+    max-width:640px;
+    margin:0;
+  }
+
+  /* ---------- HOME topic grid ---------- */
+  .topic-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+    margin-top:30px;
+  }
+  @media (max-width:820px){
+    .topic-grid{ grid-template-columns:repeat(2, 1fr); }
+  }
+  @media (max-width:520px){
+    .topic-grid{ grid-template-columns:1fr; }
+  }
+  .topic-card{
+    background:var(--white);
+    border:2px solid var(--ink);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow: var(--shadow);
+  }
+  .topic-card .emoji{ font-size:1.6rem; }
+  .topic-card h3{
+    font-size:1.05rem;
+    margin: 8px 0 6px;
+  }
+  .topic-card p{
+    font-size:0.9rem;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  /* ---------- CONTROLS: category picker ---------- */
+  .pill-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .pill{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:0.85rem;
+    background:var(--white);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:8px 16px;
+    cursor:pointer;
+  }
+  .pill.active{
+    background:var(--teal);
+  }
+
+  /* ---------- FLASHCARDS ---------- */
+  .flash-stage{
+    max-width:480px;
+    margin: 0 auto;
+  }
+  .flash-progress{
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .flashcard{
+    perspective:1200px;
+    height:280px;
+    cursor:pointer;
+  }
+  .flash-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    transition: transform .5s;
+    transform-style: preserve-3d;
+  }
+  .flashcard.flipped .flash-inner{
+    transform: rotateY(180deg);
+  }
+  .flash-face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    border:2.5px solid var(--ink);
+    border-radius:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:28px;
+    box-shadow: var(--shadow);
+  }
+  .flash-front{
+    background:var(--white);
+  }
+  .flash-front span{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:1.4rem;
+  }
+  .flash-back{
+    background:var(--lime);
+    transform: rotateY(180deg);
+    font-size:1rem;
+    color:var(--ink);
+  }
+  .flash-hint{
+    text-align:center;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    margin-top:10px;
+  }
+  .flash-nav{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-top:22px;
+  }
+  .flash-nav button{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    border:2px solid var(--ink);
+    background:var(--white);
+    border-radius:999px;
+    padding:10px 22px;
+    cursor:pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .flash-nav button:hover{ transform: translate(-1px,-1px); }
+
+  /* ---------- MATCHING GAME ---------- */
+  .match-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .match-stats{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    background:var(--white);
+    border:2px solid var(--ink);
+    border-radius:10px;
+    padding:8px 14px;
+  }
+  .match-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+    gap:12px;
+  }
+  .match-tile{
+    background:var(--white);
+    border:2px solid var(--ink);
+    border-radius:14px;
+    padding:16px 12px;
+    min-height:96px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size:0.88rem;
+    cursor:pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .12s ease, background .15s ease;
+  }
+  .match-tile:hover{ transform: translate(-1px,-1px); }
+  .match-tile.term{ font-family:'Fredoka', sans-serif; font-weight:600; }
+  .match-tile.selected{ background:var(--teal); }
+  .match-tile.correct{ background:var(--lime); pointer-events:none; opacity:0.85; }
+  .match-tile.wrong{ background:#f6a5a5; animation: shake .3s; }
+  @keyframes shake{ 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .match-win{
+    text-align:center;
+    margin-top:24px;
+    font-family:'Fredoka', sans-serif;
+    font-size:1.2rem;
+    display:none;
+  }
+
+  /* ---------- QUIZ ---------- */
+  .quiz-card{
+    background:var(--white);
+    border:2.5px solid var(--ink);
+    border-radius:var(--radius);
+    padding:28px;
+    box-shadow: var(--shadow);
+    max-width:640px;
+    margin:0 auto;
+  }
+  .quiz-progress{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .quiz-q{
+    font-family:'Fredoka', sans-serif;
+    font-size:1.2rem;
+    margin-bottom:18px;
+  }
+  .quiz-opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:var(--cream);
+    border:2px solid var(--ink);
+    border-radius:12px;
+    padding:12px 16px;
+    margin-bottom:10px;
+    cursor:pointer;
+    font-family:'Inter', sans-serif;
+    font-size:0.95rem;
+  }
+  .quiz-opt:hover{ background:var(--peach-deep); }
+  .quiz-opt.correct{ background:var(--lime); }
+  .quiz-opt.incorrect{ background:#f6a5a5; }
+  .quiz-opt[disabled]{ cursor:default; }
+  .quiz-feedback{
+    margin-top:14px;
+    font-size:0.9rem;
+    color:var(--ink-soft);
+    min-height:20px;
+  }
+  .quiz-next{
+    margin-top:16px;
+  }
+  .quiz-result{
+    text-align:center;
+  }
+  .quiz-result .score{
+    font-family:'Fredoka', sans-serif;
+    font-size:3rem;
+    color:var(--lime);
+    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* ---------- RESOURCES ---------- */
+  .resource-list{
+    display:grid;
+    gap:14px;
+  }
+  .resource-item{
+    background:var(--white);
+    border:2px solid var(--ink);
+    border-radius:14px;
+    padding:16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .resource-item h4{
+    margin:0 0 4px;
+    font-size:1rem;
+  }
+  .resource-item p{
+    margin:0;
+    font-size:0.88rem;
+    color:var(--ink-soft);
+  }
+  .disclaimer{
+    font-size:0.82rem;
+    color:var(--ink-soft);
+    background:var(--cream);
+    border:2px dashed var(--ink);
+    border-radius:12px;
+    padding:14px 18px;
+    margin-bottom:24px;
+  }
+
+  footer{
+    text-align:center;
+    padding:30px 0 50px;
+    font-size:0.82rem;
+    color:var(--ink-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  @media (max-width:600px){
+    .flashcard{ height:320px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand-row">
+      <div class="brand"><span class="dna">🧬</span> FIU Center for Genome Research</div>
+    </div>
+    <nav class="tabs" id="tabNav">
+      <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+      <button class="tab-btn" data-tab="matching">Matching Game</button>
+      <button class="tab-btn" data-tab="quiz">Concept Check</button>
+      <button class="tab-btn" data-tab="resources">Resources</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section class="panel active" id="panel-home">
+    <div class="hero">
+      <h1><span class="outline-lime">Genomic Training</span><br>Simplified</h1>
+      <p class="byline">By: Christopher Vixama</p>
+      <p class="lede">A friendlier way to review the FIU Center for Genome Research training sessions — flip through flashcards, play a matching game, and test yourself with a concept check, all built from the actual course material.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="switchTab('flashcards')">Study Here</button>
+        <button class="btn-ghost" onclick="switchTab('matching')">Matching Game</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <span class="eyebrow">6 modules</span>
+      <h2>What's covered</h2>
+      <p>Pulled straight from this summer's CGR sessions.</p>
+    </div>
+    <div class="topic-grid">
+      <div class="topic-card"><span class="emoji">🧠</span><h3>Classification &amp; History</h3><p>DSM-5 categories and centuries of thought on melancholy and anxiety.</p></div>
+      <div class="topic-card"><span class="emoji">💊</span><h3>Etiology &amp; Treatment</h3><p>Causal models and evidence-based approaches to mood and anxiety disorders.</p></div>
+      <div class="topic-card"><span class="emoji">🧬</span><h3>Statistical Genetics</h3><p>Genotype, heritability, GWAS, and linkage disequilibrium.</p></div>
+      <div class="topic-card"><span class="emoji">📊</span><h3>Gene Signatures</h3><p>From biomarker to transcriptomics to clinical translation.</p></div>
+      <div class="topic-card"><span class="emoji">🤖</span><h3>AI/ML Biomarker Discovery</h3><p>Precision medicine, SHAP values, and feature selection.</p></div>
+      <div class="topic-card"><span class="emoji">🔬</span><h3>Membrane Trafficking</h3><p>Vesicle transport, protein sorting, and related diseases.</p></div>
+    </div>
+
+    <div class="section-head" style="margin-top:44px;">
+      <span class="eyebrow">Feeling lucky?</span>
+      <h2>Spin for a suggestion</h2>
+      <p>Not sure where to start? Give it a spin and we'll point you somewhere worth trying.</p>
+    </div>
+    <div class="wheel-outer">
+      <div>
+        <div class="wheel-frame">
+          <div class="wheel-pointer"></div>
+          <div class="wheel-circle" id="wheelCircle">
+            <button class="wheel-center-btn" id="wheelSpinBtn">SPIN</button>
+          </div>
+        </div>
+        <p class="wheel-hint">Tap SPIN to get a recommendation</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="panel" id="panel-flashcards">
+    <div class="section-head">
+      <span class="eyebrow">Study mode</span>
+      <h2>Flashcards</h2>
+      <p>Tap a card to flip it. Pick a topic to filter the deck.</p>
+    </div>
+    <div class="pill-row" id="flashCategoryRow"></div>
+    <div class="flash-stage">
+      <div class="flash-progress" id="flashProgress"></div>
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flash-inner">
+          <div class="flash-face flash-front"><span id="flashFrontText"></span></div>
+          <div class="flash-face flash-back" id="flashBackText"></div>
+        </div>
+      </div>
+      <p class="flash-hint">Click the card to flip</p>
+      <div class="flash-nav">
+        <button onclick="prevCard()">◀ Prev</button>
+        <button onclick="shuffleDeck()">🔀 Shuffle</button>
+        <button onclick="nextCard()">Next ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATCHING GAME -->
+  <section class="panel" id="panel-matching">
+    <div class="section-head">
+      <span class="eyebrow">Play mode</span>
+      <h2>Matching Game</h2>
+      <p>Click a term, then click its matching definition. Match every pair to win.</p>
+    </div>
+    <div class="pill-row" id="matchCategoryRow"></div>
+    <div class="match-toolbar">
+      <div class="match-stats" id="matchStats">Matches: 0 / 0 &nbsp;|&nbsp; Attempts: 0</div>
+      <button class="btn-ghost" onclick="startMatchGame()">🔄 Restart</button>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+    <div class="match-win" id="matchWin">🎉 Nice work — you matched every pair!</div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="panel-quiz">
+    <div class="section-head">
+      <span class="eyebrow">Concept check</span>
+      <h2>Test your knowledge</h2>
+      <p>15 multiple-choice questions pulled from all five modules. This checks recall of the training content — it's not a clinical or diagnostic tool.</p>
+    </div>
+    <div class="quiz-card" id="quizCard"></div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section class="panel" id="panel-resources">
+    <div class="section-head">
+      <span class="eyebrow">Source material</span>
+      <h2>Resources</h2>
+      <p>This site's content is adapted from the following FIU Center for Genome Research training sessions.</p>
+    </div>
+    <div class="disclaimer">⚠️ This site is an independent study companion built from CGR session slides. It is not an official FIU product, does not award certification, and the quiz is for self-testing only — not a diagnostic or clinical instrument.</div>
+    <div class="resource-list">
+      <div class="resource-item"><h4>Introduction to Mood and Anxiety Disorders</h4><p>Dr. Jeremy Pettit — jpettit@fiu.edu</p></div>
+      <div class="resource-item"><h4>Introduction to Applied Statistical Genetics and Genetic Epidemiology</h4><p>Dr. Mary Jo Trepka (trepkam@fiu.edu) &amp; Dr. Xuexia Wang (xuexwang@fiu.edu)</p></div>
+      <div class="resource-item"><h4>Gene Signature and Post-Transcriptional Regulation</h4><p>Dr. Ting Wang — tinwang@fiu.edu</p></div>
+      <div class="resource-item"><h4>Biomarker Discovery Using AI/ML Approaches</h4><p>Dr. Ananda Mondal — amondal@fiu.edu</p></div>
+      <div class="resource-item"><h4>Bioinformatics Approaches to Membrane Trafficking</h4><p>Dr. Manuel Barbieri — barbieri@fiu.edu</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Built for the FIU Center for Genome Research training series · Genomic Training Simplified</footer>
+
+<div class="wheel-modal-backdrop" id="wheelModalBackdrop">
+  <div class="wheel-modal">
+    <span class="eyebrow">The wheel says</span>
+    <h3 id="wheelModalTitle">Try it out!</h3>
+    <p id="wheelModalText"></p>
+    <div class="wheel-modal-actions">
+      <button class="btn-primary" id="wheelModalGoBtn">Take me there</button>
+      <button class="btn-ghost" id="wheelModalCloseBtn">Maybe later</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ TAB SWITCHING ============ */
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+tab));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('tabNav').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn');
+  if(btn) switchTab(btn.dataset.tab);
+});
+
+/* ============ DATA ============ */
+const CATEGORIES = [
+  {id:'anxiety', label:'Mood & Anxiety'},
+  {id:'genetics', label:'Statistical Genetics'},
+  {id:'signature', label:'Gene Signatures'},
+  {id:'aiml', label:'AI/ML Biomarkers'},
+  {id:'trafficking', label:'Membrane Trafficking'}
+];
+
+const FLASHCARDS = {
+  anxiety: [
+    {q:"What manual has classified mood and anxiety disorders since 1952?", a:"The DSM (Diagnostic and Statistical Manual of Mental Disorders) — now in its 5th edition (DSM-5)."},
+    {q:"Who wrote 'The Anatomy of Melancholy' in 1621?", a:"Robert Burton — an early, detailed account of what we'd now call depression."},
+    {q:"What did Zhu Dan Xi's ancient theory attribute depression to?", a:"Stagnation of qi, blood, dampness, phlegm, food, or fire — six types of 'depressions.'"},
+    {q:"What's the difference between typical shyness and an anxiety disorder?", a:"Degree of distress and functional impairment — an anxiety disorder involves persistent fear that disrupts daily life, not just situational nervousness."},
+    {q:"What are the main categories used to explain the causes (etiology) of these disorders?", a:"Biological, psychological, and social/environmental models — usually combined rather than treated as competing explanations."},
+    {q:"What is meant by 'evidence-based treatment' in this context?", a:"Interventions (e.g. CBT, exposure therapy, certain medications) shown through research to reliably reduce symptoms."},
+    {q:"What ancient Greek concept, dating to around 400 BC, first linked melancholy to an imbalance in the body?", a:"Hippocrates' humoral theory, which attributed melancholia to an excess of black bile."},
+    {q:"What's the broad difference between a mood disorder and an anxiety disorder?", a:"Mood disorders center on persistent disturbances in emotional state (e.g. depression, bipolar disorder); anxiety disorders center on excessive fear or worry that impairs functioning."},
+    {q:"In the training's opening case study, what pattern in a teenage student suggested more than 'typical shyness'?", a:"Persistent avoidance (not answering in class for 3 months) plus real distress (crying, wanting to switch schools) despite knowing the material — pointing to functional impairment, not just nervousness."},
+    {q:"Besides Robert Burton, what other historical work on melancholy was published in 1586?", a:"'A Treatise of Melancholie,' which addressed the causes and 'strange effects' melancholy had on mind and body."}
+  ],
+  genetics: [
+    {q:"What's the difference between genotype and phenotype?", a:"Genotype is the genetic makeup (the DNA sequence); phenotype is the observable trait that results from it."},
+    {q:"What is an allele?", a:"One of the alternative forms of a gene that can exist at a given location on a chromosome."},
+    {q:"What does 'heritability' measure?", a:"The proportion of variation in a trait within a population that can be attributed to genetic differences."},
+    {q:"What does GWAS stand for and what does it do?", a:"Genome-Wide Association Study — scans the genome to find variants statistically associated with a trait or disease."},
+    {q:"What is Linkage Disequilibrium (LD)?", a:"The non-random association of alleles at different loci — nearby variants are often inherited together more than chance would predict."},
+    {q:"What do D′ and r² measure in LD analysis?", a:"D′ measures the degree of recombination between two loci; r² measures the correlation between alleles at two loci."},
+    {q:"What is a Polygenic Risk Score (PRS)?", a:"A single score estimating an individual's genetic risk for a trait, built by combining the effects of many variants across the genome."},
+    {q:"What is a SNP, and why is it useful in genetic studies?", a:"A Single Nucleotide Polymorphism — a common single-base variation in DNA. SNPs are abundant, stable, easy to genotype, and can tag nearby variation via linkage disequilibrium."},
+    {q:"What is the central dogma pathway from DNA to protein?", a:"DNA → transcription → mRNA → translation → protein."},
+    {q:"What distinguishes statistical genetics from genetic epidemiology?", a:"Statistical genetics focuses on which variants/genes are associated with a trait (e.g. via GWAS); genetic epidemiology studies how genetic and environmental factors together influence disease risk in populations."}
+  ],
+  signature: [
+    {q:"What is a biomarker?", a:"A measurable biological indicator of a normal process, disease, or response to treatment."},
+    {q:"What is transcriptomics?", a:"The study of the complete set of RNA transcripts (the transcriptome) produced in a cell or tissue."},
+    {q:"What is a gene signature?", a:"A pattern of coordinated expression across multiple genes, used to classify samples, estimate risk, or predict treatment response."},
+    {q:"Why can a single gene marker be misleading?", a:"Expression of one gene can shift due to disease, cell composition, time of day, treatment, or technical batch effects — not just the condition of interest."},
+    {q:"What's the real test of a gene signature's usefulness?", a:"Whether it holds up in new patients and new cohorts — not just whether it works in the original dataset."},
+    {q:"What is m6A RNA methylation an example of?", a:"A post-transcriptional regulation mechanism that modifies RNA after it's transcribed, affecting gene expression."},
+    {q:"What are the three broad stages in the gene-signature pipeline discussed in the training?", a:"Concepts (biomarker → gene signature), Methods (preprocessing, differential expression, feature selection, ML), and Application (clinical translation and interpretation)."},
+    {q:"What analogy was used to explain why a single biomarker is often not enough?", a:"Diagnosing an illness from a fever alone — a full diagnosis usually needs a pattern of symptoms, labs, and imaging, not one data point."},
+    {q:"What kind of regulation does m6A RNA methylation represent?", a:"A post-transcriptional modification — it alters RNA after it has already been transcribed from DNA."},
+    {q:"What question should a gene-signature paper's validation section answer?", a:"Whether the signature performs well in new, independent patient cohorts — not just in the dataset where it was discovered."}
+  ],
+  aiml: [
+    {q:"What is precision medicine?", a:"An approach to treatment that accounts for individual variability in genes, environment, and lifestyle, rather than a one-size-fits-all approach."},
+    {q:"What is the Shapley value, and where did it come from?", a:"A cooperative game theory concept (introduced by Lloyd Shapley, 1951; Nobel Prize 2012) that fairly distributes 'credit' among players based on their average marginal contribution."},
+    {q:"What does SHAP stand for in explainable AI?", a:"SHapley Additive exPlanations — it applies Shapley values to explain how much each feature (e.g. each gene) contributed to a model's prediction."},
+    {q:"What's the difference between feature selection and feature extraction?", a:"Feature selection picks a subset of existing variables; feature extraction transforms/combines variables into new derived features."},
+    {q:"In graph-theory-based biomarker discovery, what do nodes and edges typically represent?", a:"Nodes represent entities like genes or proteins; edges represent relationships or interactions between them (e.g. protein-protein interactions)."},
+    {q:"Why look for patient-specific biomarkers instead of population-level ones?", a:"Because patients with the same diagnosis can have different underlying drivers — population-based markers can miss individual variation in outcomes."},
+    {q:"In the melanoma (4SCA) case study, what was one key limitation of prior predictive models?", a:"They reached only about 0.7–0.8 AUC and 74–85% accuracy — too weak for reliable clinical use."},
+    {q:"What survival gap motivates early melanoma detection?", a:"About 98% survival when caught at the primary stage versus roughly 25% survival once the tumor has metastasized."},
+    {q:"What did the NSF CAREER-funded 'NetDA' project use to analyze disease at the protein-network level?", a:"Graph theory concepts such as cliques, bipartite graphs, and diffusion kernels."},
+    {q:"In a SHAP explanation, what is the 'base value'?", a:"The average of the model's predicted probability across all samples — each feature's contribution is measured against this baseline."}
+  ],
+  trafficking: [
+    {q:"What is the secretory pathway?", a:"The route proteins take from the ER to the Golgi to the plasma membrane (or for secretion) as part of cellular processing."},
+    {q:"What is the endocytic pathway responsible for?", a:"Uptake of material into the cell, followed by recycling or degradation."},
+    {q:"What are vesicle budding, docking, and fusion?", a:"The sequential steps by which a transport vesicle forms from a membrane, arrives at its target, and merges with it to deliver cargo."},
+    {q:"Name a disease linked to dysfunction in membrane trafficking or protein sorting.", a:"Examples include Tay-Sachs disease, Cystic Fibrosis, Familial Hypercholesterolemia, and Hutchinson–Gilford Progeria Syndrome."},
+    {q:"What does AlphaFold do?", a:"Uses AI to predict 3D protein structures and interactions, often used alongside experimental structures from the Protein Data Bank (PDB)."},
+    {q:"What do PolyPhen-2 and SIFT do?", a:"Both predict the functional effects of amino acid substitutions/mutations on protein structure and function."},
+    {q:"What does 'variant impact prediction' aim to determine?", a:"Whether a mutation disrupts protein folding or alters membrane localization."},
+    {q:"What is UniProt used for?", a:"A database for protein function and annotation."},
+    {q:"What does exocytosis refer to?", a:"The process by which a cell releases material to the outside by fusing a vesicle with the plasma membrane."},
+    {q:"What role does nuclear transport play in cellular trafficking?", a:"It moves proteins and molecules into and out of the nucleus — distinct from the secretory and endocytic pathways but part of the same broader trafficking system."}
+  ]
+};
+
+const MATCH_PAIRS = {
+  anxiety: [
+    ["DSM-5","The manual used to classify mental disorders"],
+    ["Etiology","The study of the causes of a disorder"],
+    ["Robert Burton","Wrote 'The Anatomy of Melancholy' (1621)"],
+    ["CBT","A common evidence-based talk therapy approach"],
+    ["Comorbidity","When two or more disorders occur together"],
+    ["Prevalence","How common a condition is in a population"],
+    ["Hippocrates","Proposed the humoral theory of melancholy (~400 BC)"],
+    ["Mood disorder","A disturbance primarily in emotional state"],
+    ["Anxiety disorder","Characterized by excessive fear or worry"],
+    ["Zhu Dan Xi","Proposed six types of depression stagnation"]
+  ],
+  genetics: [
+    ["Genotype","An organism's genetic makeup"],
+    ["Phenotype","An observable trait resulting from genes + environment"],
+    ["Allele","A variant form of a gene"],
+    ["Heritability","Proportion of trait variation due to genetics"],
+    ["GWAS","Genome-wide scan for trait-associated variants"],
+    ["Linkage Disequilibrium","Non-random association between nearby alleles"],
+    ["SNP","A single-nucleotide change used as a genetic marker"],
+    ["PRS","Polygenic Risk Score combining many variants"],
+    ["D′","Measures recombination between two loci"],
+    ["r²","Measures correlation between alleles at two loci"]
+  ],
+  signature: [
+    ["Biomarker","A measurable indicator of a biological state"],
+    ["Transcriptomics","Study of all RNA transcripts in a cell"],
+    ["Gene Signature","A multi-gene expression pattern used for classification"],
+    ["Reproducibility","Whether a result holds up in new, independent cohorts"],
+    ["m6A methylation","A post-transcriptional RNA modification"],
+    ["Discovery phase","Initial identification of candidate genes/markers"],
+    ["Validation phase","Testing a signature in independent cohorts"],
+    ["Clinical translation","Applying a validated signature in patient care"],
+    ["Differential expression","Comparing gene expression between groups"],
+    ["Signature score","A combined value summarizing multi-gene expression"]
+  ],
+  aiml: [
+    ["Precision Medicine","Treatment tailored to individual variability"],
+    ["SHAP","Explains a model's prediction using Shapley values"],
+    ["Feature Selection","Choosing a subset of existing variables"],
+    ["Graph","A structure of nodes and edges representing relationships"],
+    ["Patient-specific biomarker","A marker identified for one individual, not a population"],
+    ["Shapley value","Fair distribution of contribution among 'players'"],
+    ["Feature extraction","Transforming variables into new derived features"],
+    ["AUC","A metric measuring a classification model's performance"],
+    ["4SCA","A four-step framework for melanoma biomarker discovery"],
+    ["Cooperative game theory","Framework where players work together toward a shared outcome"]
+  ],
+  trafficking: [
+    ["Secretory pathway","ER → Golgi → plasma membrane protein route"],
+    ["Endocytosis","Uptake of material into the cell"],
+    ["Vesicle fusion","Merging of a transport vesicle with its target membrane"],
+    ["Tay-Sachs disease","A disease linked to defective lysosomal trafficking"],
+    ["AlphaFold","AI tool that predicts 3D protein structure"],
+    ["PolyPhen-2","Predicts effects of amino acid substitutions"],
+    ["SIFT","Evaluates evolutionary impact of genetic variants"],
+    ["UniProt","Database of protein function and annotation"],
+    ["Nuclear transport","Movement of molecules into and out of the nucleus"],
+    ["Cystic Fibrosis","A disease linked to defective protein trafficking/folding"]
+  ]
+};
+
+const QUIZ = [
+  {q:"What does the DSM classify?", opts:["Genetic variants","Mental disorders","Protein structures","Cell organelles"], correct:1},
+  {q:"Robert Burton's 'Anatomy of Melancholy' was published in:", opts:["1400","1621","1900","1952"], correct:1},
+  {q:"Which of these is an evidence-based treatment approach mentioned in the training?", opts:["CBT","Acupuncture only","Bloodletting","None are evidence-based"], correct:0},
+  {q:"Genotype refers to:", opts:["An observable trait","An organism's genetic makeup","A type of therapy","A protein structure"], correct:1},
+  {q:"GWAS stands for:", opts:["Gene Wide Analysis System","Genome-Wide Association Study","General Wellness Assessment Scale","Genetic Weighted Average Score"], correct:1},
+  {q:"Linkage Disequilibrium describes:", opts:["Random assortment of alleles","Non-random association of alleles at different loci","A protein folding error","A type of vesicle transport"], correct:1},
+  {q:"A Polygenic Risk Score combines:", opts:["The effect of a single gene","The effects of many variants across the genome","Only environmental factors","Protein structure predictions"], correct:1},
+  {q:"A gene signature is best described as:", opts:["A single gene marker","A coordinated expression pattern across many genes","A DNA sequencing method","A type of vesicle"], correct:1},
+  {q:"Why is a single gene marker sometimes misleading?", opts:["Genes never change expression","Expression can shift due to noise, batch effects, or unrelated factors","Single genes are always more accurate","It isn't misleading"], correct:1},
+  {q:"SHAP is used in AI/ML to:", opts:["Store genomic data","Explain a model's prediction using each feature's contribution","Sequence DNA","Visualize proteins in 3D"], correct:1},
+  {q:"The Shapley value concept originally comes from:", opts:["Molecular biology","Cooperative game theory","Organic chemistry","Radiology"], correct:1},
+  {q:"Precision medicine aims to:", opts:["Apply the same treatment to everyone","Tailor treatment to individual variability","Replace all diagnostic testing","Focus only on genetics, ignoring environment"], correct:1},
+  {q:"The secretory pathway generally moves proteins:", opts:["From the nucleus to the mitochondria","From the ER to the Golgi to the plasma membrane","From outside the cell directly to the nucleus","From the cell membrane to the cytoskeleton"], correct:1},
+  {q:"Which disease is linked to membrane trafficking/protein sorting dysfunction?", opts:["Cystic Fibrosis","The common cold","Seasonal allergies","Tennis elbow"], correct:0},
+  {q:"AlphaFold is primarily used to:", opts:["Predict 3D protein structure","Sequence a genome","Diagnose anxiety disorders","Calculate heritability"], correct:0}
+];
+
+/* ============ FLASHCARDS LOGIC ============ */
+let flashCat = 'anxiety';
+let flashIndex = 0;
+let flashDeck = [...FLASHCARDS[flashCat]];
+
+function renderFlashCategories(){
+  const row = document.getElementById('flashCategoryRow');
+  row.innerHTML = CATEGORIES.map(c=>`<button class="pill ${c.id===flashCat?'active':''}" data-cat="${c.id}">${c.label}</button>`).join('');
+  row.querySelectorAll('.pill').forEach(p=>p.addEventListener('click', ()=>{
+    flashCat = p.dataset.cat;
+    flashDeck = [...FLASHCARDS[flashCat]];
+    flashIndex = 0;
+    renderFlashCategories();
+    renderCard();
+  }));
+}
+
+function renderCard(){
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  const item = flashDeck[flashIndex];
+  document.getElementById('flashFrontText').textContent = item.q;
+  document.getElementById('flashBackText').textContent = item.a;
+  document.getElementById('flashProgress').textContent = `Card ${flashIndex+1} of ${flashDeck.length}`;
+}
+function flipCard(){ document.getElementById('flashcard').classList.toggle('flipped'); }
+function nextCard(){ flashIndex = (flashIndex+1) % flashDeck.length; renderCard(); }
+function prevCard(){ flashIndex = (flashIndex-1+flashDeck.length) % flashDeck.length; renderCard(); }
+function shuffleDeck(){
+  for(let i=flashDeck.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [flashDeck[i],flashDeck[j]]=[flashDeck[j],flashDeck[i]];
+  }
+  flashIndex = 0;
+  renderCard();
+}
+
+/* ============ MATCHING GAME LOGIC ============ */
+let matchCat = 'anxiety';
+let matchTiles = [];
+let selectedTile = null;
+let matchesFound = 0;
+let attempts = 0;
+
+function renderMatchCategories(){
+  const row = document.getElementById('matchCategoryRow');
+  row.innerHTML = CATEGORIES.map(c=>`<button class="pill ${c.id===matchCat?'active':''}" data-cat="${c.id}">${c.label}</button>`).join('');
+  row.querySelectorAll('.pill').forEach(p=>p.addEventListener('click', ()=>{
+    matchCat = p.dataset.cat;
+    renderMatchCategories();
+    startMatchGame();
+  }));
+}
+
+function startMatchGame(){
+  const pairs = MATCH_PAIRS[matchCat];
+  matchTiles = [];
+  pairs.forEach((pair, idx)=>{
+    matchTiles.push({id:idx, type:'term', text:pair[0]});
+    matchTiles.push({id:idx, type:'def', text:pair[1]});
+  });
+  // shuffle
+  for(let i=matchTiles.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [matchTiles[i],matchTiles[j]]=[matchTiles[j],matchTiles[i]];
+  }
+  selectedTile = null;
+  matchesFound = 0;
+  attempts = 0;
+  document.getElementById('matchWin').style.display = 'none';
+  renderMatchGrid();
+  updateMatchStats(pairs.length);
+}
+
+function updateMatchStats(total){
+  document.getElementById('matchStats').textContent = `Matches: ${matchesFound} / ${total} | Attempts: ${attempts}`;
+}
+
+function renderMatchGrid(){
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = matchTiles.map((t,i)=>
+    `<div class="match-tile ${t.type==='term'?'term':''}" data-index="${i}">${t.text}</div>`
+  ).join('');
+  grid.querySelectorAll('.match-tile').forEach(el=>{
+    el.addEventListener('click', ()=>handleTileClick(parseInt(el.dataset.index)));
+  });
+}
+
+function handleTileClick(index){
+  const tileEls = document.querySelectorAll('.match-tile');
+  const tile = matchTiles[index];
+  const el = tileEls[index];
+  if(el.classList.contains('correct')) return;
+
+  if(selectedTile === null){
+    selectedTile = index;
+    el.classList.add('selected');
+    return;
+  }
+  if(selectedTile === index) return;
+
+  attempts++;
+  const firstEl = tileEls[selectedTile];
+  const firstTile = matchTiles[selectedTile];
+
+  if(firstTile.id === tile.id && firstTile.type !== tile.type){
+    el.classList.add('correct');
+    firstEl.classList.add('correct');
+    firstEl.classList.remove('selected');
+    matchesFound++;
+    selectedTile = null;
+    updateMatchStats(MATCH_PAIRS[matchCat].length);
+    if(matchesFound === MATCH_PAIRS[matchCat].length){
+      document.getElementById('matchWin').style.display = 'block';
+    }
+  } else {
+    el.classList.add('wrong');
+    firstEl.classList.add('wrong');
+    updateMatchStats(MATCH_PAIRS[matchCat].length);
+    setTimeout(()=>{
+      el.classList.remove('wrong');
+      firstEl.classList.remove('wrong','selected');
+      selectedTile = null;
+    }, 500);
+  }
+}
+
+/* ============ QUIZ LOGIC ============ */
+let quizIndex = 0;
+let quizScore = 0;
+let quizOrder = [...Array(QUIZ.length).keys()];
+
+function startQuiz(){
+  quizIndex = 0;
+  quizScore = 0;
+  for(let i=quizOrder.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [quizOrder[i],quizOrder[j]]=[quizOrder[j],quizOrder[i]];
+  }
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  const card = document.getElementById('quizCard');
+  if(quizIndex >= QUIZ.length){
+    renderQuizResult();
+    return;
+  }
+  const q = QUIZ[quizOrder[quizIndex]];
+  card.innerHTML = `
+    <div class="quiz-progress">Question ${quizIndex+1} of ${QUIZ.length} &nbsp;|&nbsp; Score: ${quizScore}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div id="quizOpts">
+      ${q.opts.map((o,i)=>`<button class="quiz-opt" data-i="${i}">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="btn-primary quiz-next" id="quizNextBtn" style="display:none;" onclick="nextQuizQuestion()">Next question →</button>
+  `;
+  document.querySelectorAll('.quiz-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>answerQuiz(parseInt(btn.dataset.i), q));
+  });
+}
+
+function answerQuiz(chosen, q){
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.disabled = true);
+  const correctBtn = opts[q.correct];
+  correctBtn.classList.add('correct');
+  if(chosen === q.correct){
+    quizScore++;
+    document.getElementById('quizFeedback').textContent = "✅ Correct!";
+  } else {
+    opts[chosen].classList.add('incorrect');
+    document.getElementById('quizFeedback').textContent = "❌ Not quite — correct answer highlighted above.";
+  }
+  document.getElementById('quizNextBtn').style.display = 'inline-block';
+}
+
+function nextQuizQuestion(){
+  quizIndex++;
+  renderQuizQuestion();
+}
+
+function renderQuizResult(){
+  const pct = Math.round((quizScore/QUIZ.length)*100);
+  let msg = "Nice recall!";
+  if(pct < 50) msg = "Worth another pass through the flashcards.";
+  else if(pct < 80) msg = "Solid — a little more review and you'll have it locked in.";
+  else msg = "Excellent — you know this material well.";
+
+  document.getElementById('quizCard').innerHTML = `
+    <div class="quiz-result">
+      <div class="eyebrow">Concept check complete</div>
+      <div class="score">${quizScore}/${QUIZ.length}</div>
+      <p>${msg}</p>
+      <button class="btn-primary" onclick="startQuiz()">Try again</button>
+    </div>
+  `;
+}
+
+/* ============ SPIN THE WHEEL ============ */
+const WHEEL_ITEMS = [
+  {label:"Flashcards", color:"var(--lime)", tab:"flashcards", cat:null, text:"Try out the Flashcards!"},
+  {label:"Matching Game", color:"var(--teal)", tab:"matching", cat:null, text:"Try out the Matching Game!"},
+  {label:"Concept Check", color:"var(--peach-deep)", tab:"quiz", cat:null, text:"Try out the Concept Check!"},
+  {label:"Gene Signature Cards", color:"var(--cream)", tab:"flashcards", cat:"signature", text:"Try the 'Gene Signatures' flashcards!"},
+  {label:"AI/ML Matching", color:"#ffffff", tab:"matching", cat:"aiml", text:"Try the 'AI/ML Biomarkers' matching game!"}
+];
+
+let wheelRotation = 0;
+let wheelSpinning = false;
+let wheelPendingItem = null;
+
+function renderWheel(){
+  const circle = document.getElementById('wheelCircle');
+  const seg = 360 / WHEEL_ITEMS.length;
+  const stops = WHEEL_ITEMS.map((item,i)=>`${item.color} ${i*seg}deg ${(i+1)*seg}deg`).join(', ');
+  circle.style.background = `conic-gradient(${stops})`;
+
+  // remove old labels (keep the spin button)
+  circle.querySelectorAll('.wheel-label').forEach(el=>el.remove());
+
+  const radius = 90;
+  WHEEL_ITEMS.forEach((item,i)=>{
+    const centerAngle = i*seg + seg/2;
+    const rad = centerAngle * Math.PI / 180;
+    const x = radius * Math.sin(rad);
+    const y = -radius * Math.cos(rad);
+    const label = document.createElement('div');
+    label.className = 'wheel-label';
+    label.style.left = `calc(50% + ${x}px)`;
+    label.style.top = `calc(50% + ${y}px)`;
+    label.textContent = item.label;
+    circle.appendChild(label);
+  });
+}
+
+function spinWheel(){
+  if(wheelSpinning) return;
+  wheelSpinning = true;
+  const btn = document.getElementById('wheelSpinBtn');
+  btn.disabled = true;
+
+  const seg = 360 / WHEEL_ITEMS.length;
+  const targetIndex = Math.floor(Math.random() * WHEEL_ITEMS.length);
+  const targetCenterAngle = targetIndex*seg + seg/2;
+  const desiredMod = (360 - targetCenterAngle) % 360;
+  const currentMod = ((wheelRotation % 360) + 360) % 360;
+  let delta = desiredMod - currentMod;
+  if(delta < 0) delta += 360;
+  const extraSpins = 5;
+  wheelRotation += extraSpins*360 + delta;
+  wheelPendingItem = WHEEL_ITEMS[targetIndex];
+
+  const circle = document.getElementById('wheelCircle');
+  circle.style.transform = `rotate(${wheelRotation}deg)`;
+
+  circle.addEventListener('transitionend', function handler(){
+    circle.removeEventListener('transitionend', handler);
+    wheelSpinning = false;
+    btn.disabled = false;
+    showWheelModal(wheelPendingItem);
+  }, {once:true});
+}
+
+function showWheelModal(item){
+  document.getElementById('wheelModalTitle').textContent = item.label;
+  document.getElementById('wheelModalText').textContent = item.text;
+  document.getElementById('wheelModalBackdrop').classList.add('open');
+
+  const goBtn = document.getElementById('wheelModalGoBtn');
+  goBtn.onclick = ()=>{
+    if(item.cat){
+      if(item.tab === 'flashcards'){
+        flashCat = item.cat;
+        flashDeck = [...FLASHCARDS[flashCat]];
+        flashIndex = 0;
+        renderFlashCategories();
+        renderCard();
+      } else if(item.tab === 'matching'){
+        matchCat = item.cat;
+        renderMatchCategories();
+        startMatchGame();
+      }
+    }
+    switchTab(item.tab);
+    closeWheelModal();
+  };
+}
+
+function closeWheelModal(){
+  document.getElementById('wheelModalBackdrop').classList.remove('open');
+}
+
+document.getElementById('wheelSpinBtn').addEventListener('click', spinWheel);
+document.getElementById('wheelModalCloseBtn').addEventListener('click', closeWheelModal);
+document.getElementById('wheelModalBackdrop').addEventListener('click', (e)=>{
+  if(e.target.id === 'wheelModalBackdrop') closeWheelModal();
+});
+
+/* ============ INIT ============ */
+renderFlashCategories();
+renderCard();
+renderMatchCategories();
+startMatchGame();
+startQuiz();
+renderWheel();
+</script>
+</body>
+</html>
