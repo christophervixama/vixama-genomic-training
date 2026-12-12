@@ -638,6 +638,24 @@
     letter-spacing:0.03em;
   }
   .hint-rotate{color:var(--ink);}
+  .cube-scramble{
+    margin-top:6px;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:0.85rem;
+    color:var(--ink);
+    background:#FFF8EF;
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:5px 16px;
+    box-shadow:3px 3px 0 var(--ink);
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .cube-scramble:hover:not(:disabled){transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
+  .cube-scramble:active:not(:disabled){transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+  .cube-scramble:disabled{opacity:0.55; cursor:default;}
+  .cube-scramble:focus-visible{outline:3px solid var(--lime); outline-offset:3px;}
   @media (max-width:820px){
     .hero{grid-template-columns:1fr; gap:8px;}
     .cube-stage{max-width:320px;}
@@ -678,6 +696,7 @@
       <div class="cube-wrap">
         <div class="cube-stage" id="cubeStage"></div>
         <p class="cube-hint"><span class="hint-solve">Click to Solve</span> &mdash; <span class="hint-rotate">Drag to Rotate!</span></p>
+        <button type="button" class="cube-scramble" id="cubeScramble">Scramble</button>
       </div>
     </div>
 
@@ -1403,12 +1422,12 @@ renderWheel();
 
   /* ---- turning a layer ---- */
   let move = null;
-  function turnLayer(axis, value, angle){
+  function turnLayer(axis, value, angle, dur){
     const layer = cubies.filter(c => Math.round(c.position.dot(axis)) === value);
     const pivot = new THREE.Group();
     cube.add(pivot);
     layer.forEach(c => pivot.attach(c));
-    move = {pivot, layer, axis, angle, start: performance.now(), dur: reduceMotion ? 80 : 280};
+    move = {pivot, layer, axis, angle, start: performance.now(), dur: dur || (reduceMotion ? 80 : 280)};
   }
   function stepMove(now){
     if(!move) return;
@@ -1425,7 +1444,7 @@ renderWheel();
 
   /* ---- click on a tile: top/bottom turns its column, left/right turns its row ---- */
   function handleTileClick(e){
-    if(move) return;
+    if(move || scrambling) return;
     const rect = canvas.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
@@ -1474,6 +1493,28 @@ renderWheel();
     turnLayer(axis, Math.round(piece.position.dot(axis)), dir * Math.PI / 2);
   }
 
+  /* ---- scramble: a run of random outer-layer turns (starts unscrambled) ---- */
+  const scrambleBtn = document.getElementById('cubeScramble');
+  const queue = [];
+  let scrambling = false;
+  function scramble(){
+    if(move || scrambling) return;
+    const axes = [new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1)];
+    const dur = reduceMotion ? 40 : 120;
+    let prev = null;
+    for(let i = 0; i < 22; i++){
+      let a, side;
+      do { a = Math.floor(Math.random() * 3); side = Math.random() < 0.5 ? -1 : 1; }
+      while(prev && prev.a === a && prev.side === side);   // never turn the same face twice in a row
+      prev = {a, side};
+      queue.push({axis: axes[a], value: side, angle: (Math.random() < 0.5 ? -1 : 1) * Math.PI / 2, dur});
+    }
+    scrambling = true;
+    if(scrambleBtn) scrambleBtn.disabled = true;
+    touch();
+  }
+  if(scrambleBtn) scrambleBtn.addEventListener('click', scramble);
+
   /* ---- drag to rotate the whole cube ---- */
   let down = null, dragging = false, hovering = false;
   const IDLE_MS = 3000;                 // resume spinning after this long with no hover and no action
@@ -1517,7 +1558,15 @@ renderWheel();
     last = now;
     if(!host.clientWidth || document.hidden) return;   // Home tab hidden
     stepMove(now);
-    if(!reduceMotion && !move && !hovering && !down && now - lastActivity > IDLE_MS){
+    if(!move && queue.length){
+      const m = queue.shift();
+      turnLayer(m.axis, m.value, m.angle, m.dur);
+    } else if(!move && scrambling){
+      scrambling = false;
+      if(scrambleBtn) scrambleBtn.disabled = false;
+      touch();
+    }
+    if(!reduceMotion && !move && !scrambling && !hovering && !down && now - lastActivity > IDLE_MS){
       cube.quaternion.premultiply(qa.setFromAxisAngle(Y, dt * 0.25));
     }
     renderer.render(scene, camera);
