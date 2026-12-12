@@ -593,6 +593,54 @@
   @media (max-width:600px){
     .flashcard{ height:320px; }
   }
+
+  /* ---------- HERO CUBE ---------- */
+  .hero{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(260px,380px);
+    align-items:center;
+    gap:32px;
+  }
+  .hero-text{min-width:0;}
+  .cube-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+  }
+  .cube-stage{
+    width:100%;
+    max-width:380px;
+    aspect-ratio:1 / 1;
+  }
+  .cube-stage canvas{
+    width:100%;
+    height:100%;
+    display:block;
+    cursor:grab;
+    touch-action:none;
+  }
+  .cube-hint{
+    margin:0;
+    text-align:center;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    letter-spacing:0.01em;
+    color:var(--ink);
+  }
+  .hint-solve{
+    color:var(--lime);
+    -webkit-text-stroke:1.4px var(--ink);
+    paint-order:stroke fill;          /* outline sits behind the letters so small counters like the "o" stay open */
+    text-shadow:1px 1px 0 var(--ink);
+    letter-spacing:0.03em;
+  }
+  .hint-rotate{color:var(--ink);}
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr; gap:8px;}
+    .cube-stage{max-width:320px;}
+  }
 </style>
 </head>
 <body>
@@ -617,12 +665,18 @@
   <!-- HOME -->
   <section class="panel active" id="panel-home">
     <div class="hero">
+      <div class="hero-text">
       <h1><span class="outline-lime">Genomic Training</span><br>Simplified</h1>
       <p class="byline">By: Christopher Vixama</p>
       <p class="lede">A friendlier way to review the FIU Center for Genome Research training sessions — flip through flashcards, play a matching game, and test yourself with a concept check, all built from the actual course material.</p>
       <div class="hero-cta">
         <button class="btn-primary" onclick="switchTab('flashcards')">Study Here</button>
         <button class="btn-ghost" onclick="switchTab('matching')">Matching Game</button>
+      </div>
+      </div>
+      <div class="cube-wrap">
+        <div class="cube-stage" id="cubeStage"></div>
+        <p class="cube-hint"><span class="hint-solve">Click to Solve</span> &mdash; <span class="hint-rotate">Drag to Rotate!</span></p>
       </div>
     </div>
 
@@ -1214,6 +1268,261 @@ renderMatchCategories();
 startMatchGame();
 startQuiz();
 renderWheel();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ INTERACTIVE RUBIK'S CUBE (Three.js) ============ */
+(function(){
+  const host = document.getElementById('cubeStage');
+  if(!host) return;
+  const wrap = host.closest('.cube-wrap');
+  if(!window.THREE){ wrap.style.display = 'none'; return; }
+
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); }
+  catch(err){ wrap.style.display = 'none'; return; }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const canvas = renderer.domElement;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Interactive Rubik\'s cube. Click the top, bottom, left or right of a tile to turn that row or column. Drag to rotate the cube.');
+  host.appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.set(0, 0, 10.8);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 0.55);
+  key.position.set(4, 6, 8);
+  scene.add(key);
+
+  /* ---- build the cube ---- */
+  const COLORS = {
+    right:  0xE63946,  // red
+    left:   0xFF8C42,  // orange
+    top:    0xFFF7EC,  // white (site cream)
+    bottom: 0xFFD23F,  // yellow
+    front:  0x2F6FED,  // blue
+    back:   0x3DBE5C   // green
+  };
+  const FACES = [
+    {n:[ 1, 0, 0], c:COLORS.right},
+    {n:[-1, 0, 0], c:COLORS.left},
+    {n:[ 0, 1, 0], c:COLORS.top},
+    {n:[ 0,-1, 0], c:COLORS.bottom},
+    {n:[ 0, 0, 1], c:COLORS.front},
+    {n:[ 0, 0,-1], c:COLORS.back}
+  ];
+  const INK = 0x1B1B16;
+
+  function roundedRect(size, r){
+    const h = size / 2, s = new THREE.Shape();
+    s.moveTo(-h + r, -h);
+    s.lineTo(h - r, -h);  s.quadraticCurveTo(h, -h, h, -h + r);
+    s.lineTo(h, h - r);   s.quadraticCurveTo(h, h, h - r, h);
+    s.lineTo(-h + r, h);  s.quadraticCurveTo(-h, h, -h, h - r);
+    s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h);
+    return new THREE.ShapeGeometry(s, 6);
+  }
+
+  const cube = new THREE.Group();
+  cube.quaternion.setFromEuler(new THREE.Euler(0.5, -0.7, 0));
+  scene.add(cube);
+
+  const bodyGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
+  const bodyMat = new THREE.MeshLambertMaterial({color: INK});
+  const stickerGeo = roundedRect(0.82, 0.14);
+  const stickerMats = {};
+  Object.values(COLORS).forEach(c => { stickerMats[c] = new THREE.MeshLambertMaterial({color: c}); });
+
+  // dark core so the tiny gaps between pieces read as black plastic
+  cube.add(new THREE.Mesh(new THREE.BoxGeometry(2.94, 2.94, 2.94), bodyMat));
+
+  const cubies = [];
+  const hitMeshes = [];
+  const Z = new THREE.Vector3(0, 0, 1);
+  for(let x = -1; x <= 1; x++){
+    for(let y = -1; y <= 1; y++){
+      for(let z = -1; z <= 1; z++){
+        const piece = new THREE.Group();
+        piece.position.set(x, y, z);
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        piece.add(body);
+        hitMeshes.push(body);
+        FACES.forEach(f => {
+          const [nx, ny, nz] = f.n;
+          if((nx && x !== nx) || (ny && y !== ny) || (nz && z !== nz)) return;
+          if(!nx && !ny && !nz) return;
+          const s = new THREE.Mesh(stickerGeo, stickerMats[f.c]);
+          s.userData.sticker = true;
+          const n = new THREE.Vector3(nx, ny, nz);
+          s.quaternion.setFromUnitVectors(Z, n);
+          s.position.copy(n).multiplyScalar(0.485);
+          piece.add(s);
+          hitMeshes.push(s);
+        });
+        cube.add(piece);
+        cubies.push(piece);
+      }
+    }
+  }
+
+  /* ---- sizing ---- */
+  function resize(){
+    const w = host.clientWidth, h = host.clientHeight;
+    if(!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.position.z = 10.8 * Math.max(1, 1 / camera.aspect);
+    camera.updateProjectionMatrix();
+  }
+  if('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ---- helpers ---- */
+  const tmpQ = new THREE.Quaternion();
+  const raycaster = new THREE.Raycaster();
+
+  // cube-space point -> screen position (x right, y down, in canvas-relative units)
+  function toScreen(p){
+    const v = p.clone();
+    cube.localToWorld(v);
+    v.project(camera);
+    return new THREE.Vector2(v.x * camera.aspect, -v.y);
+  }
+  function snap(o){
+    o.position.set(Math.round(o.position.x), Math.round(o.position.y), Math.round(o.position.z));
+    const m = new THREE.Matrix4().makeRotationFromQuaternion(o.quaternion);
+    m.elements = m.elements.map(Math.round);
+    o.quaternion.setFromRotationMatrix(m);
+  }
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  /* ---- turning a layer ---- */
+  let move = null;
+  function turnLayer(axis, value, angle){
+    const layer = cubies.filter(c => Math.round(c.position.dot(axis)) === value);
+    const pivot = new THREE.Group();
+    cube.add(pivot);
+    layer.forEach(c => pivot.attach(c));
+    move = {pivot, layer, axis, angle, start: performance.now(), dur: reduceMotion ? 80 : 280};
+  }
+  function stepMove(now){
+    if(!move) return;
+    const t = Math.min(1, (now - move.start) / move.dur);
+    move.pivot.quaternion.setFromAxisAngle(move.axis, move.angle * ease(t));
+    if(t >= 1){
+      move.pivot.updateMatrixWorld(true);
+      move.layer.forEach(c => { cube.attach(c); snap(c); });
+      cube.remove(move.pivot);
+      move = null;
+      touch();
+    }
+  }
+
+  /* ---- click on a tile: top/bottom turns its column, left/right turns its row ---- */
+  function handleTileClick(e){
+    if(move) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+    raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
+    const hits = raycaster.intersectObjects(hitMeshes, false);
+    if(!hits.length || !hits[0].object.userData.sticker) return;
+
+    const sticker = hits[0].object;
+    const piece = sticker.parent;
+
+    // face normal in cube space, snapped to an axis
+    const n = Z.clone().applyQuaternion(sticker.getWorldQuaternion(tmpQ));
+    n.applyQuaternion(cube.getWorldQuaternion(new THREE.Quaternion()).invert());
+    n.set(Math.round(n.x), Math.round(n.y), Math.round(n.z));
+
+    const center = piece.position.clone().add(n.clone().multiplyScalar(0.5));
+    const centerS = toScreen(center);
+    const clickS = new THREE.Vector2(nx * camera.aspect, -ny);
+    const d = clickS.sub(centerS);
+
+    // the two in-plane axes of this face
+    const tangents = [new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1)]
+      .filter(a => Math.abs(a.dot(n)) < 0.5);
+    const lean = a => {
+      const s = toScreen(center.clone().add(a)).sub(centerS);
+      return Math.abs(s.x) - Math.abs(s.y);
+    };
+    tangents.sort((a, b) => lean(b) - lean(a));
+    const horizAxis = tangents[0];   // runs mostly left-right on screen
+    const vertAxis  = tangents[1];   // runs mostly up-down on screen
+
+    let axis, want;
+    if(Math.abs(d.y) >= Math.abs(d.x)){
+      axis = horizAxis;                         // spinning around it moves tiles up/down
+      want = new THREE.Vector2(0, d.y < 0 ? -1 : 1);
+    } else {
+      axis = vertAxis;                          // spinning around it moves tiles left/right
+      want = new THREE.Vector2(d.x < 0 ? -1 : 1, 0);
+    }
+
+    // which way does a positive quarter turn move this tile on screen?
+    const vel = new THREE.Vector3().crossVectors(axis, center).multiplyScalar(0.3);
+    const moved = toScreen(center.clone().add(vel)).sub(centerS);
+    const dir = moved.dot(want) >= 0 ? 1 : -1;
+
+    turnLayer(axis, Math.round(piece.position.dot(axis)), dir * Math.PI / 2);
+  }
+
+  /* ---- drag to rotate the whole cube ---- */
+  let down = null, dragging = false, hovering = false;
+  const IDLE_MS = 3000;                 // resume spinning after this long with no hover and no action
+  let lastActivity = performance.now();
+  const touch = () => { lastActivity = performance.now(); };
+  const qa = new THREE.Quaternion(), X = new THREE.Vector3(1,0,0), Y = new THREE.Vector3(0,1,0);
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    touch();
+    down = {x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY};
+    dragging = false;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if(!down) return;
+    if(!dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){
+      dragging = true; canvas.style.cursor = 'grabbing';
+    }
+    if(dragging){
+      const dx = e.clientX - down.lx, dy = e.clientY - down.ly;
+      touch();
+      cube.quaternion.premultiply(qa.setFromAxisAngle(Y, dx * 0.01));
+      cube.quaternion.premultiply(qa.setFromAxisAngle(X, dy * 0.01));
+    }
+    down.lx = e.clientX; down.ly = e.clientY;
+  });
+  function release(e){
+    if(down && !dragging && e.type === 'pointerup') handleTileClick(e);
+    touch();
+    down = null; dragging = false; canvas.style.cursor = '';
+  }
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerenter', () => { hovering = true; touch(); });
+  canvas.addEventListener('pointerleave', () => { hovering = false; touch(); });
+
+  /* ---- render loop ---- */
+  let last = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if(!host.clientWidth || document.hidden) return;   // Home tab hidden
+    stepMove(now);
+    if(!reduceMotion && !move && !hovering && !down && now - lastActivity > IDLE_MS){
+      cube.quaternion.premultiply(qa.setFromAxisAngle(Y, dt * 0.25));
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
